@@ -1,0 +1,100 @@
+plugins {
+    id 'java-library'
+    id 'application'
+    id 'maven-publish'
+}
+
+group = 'com.akilisha.oss'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(23)  // Java 21 LTS (released Sept 2023)
+    }
+}
+
+ext {
+    junitVersion = "5.13.4"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Optional: For better logging (uncomment if needed)
+    // implementation 'org.slf4j:slf4j-api:2.0.9'
+    // implementation 'ch.qos.logback:logback-classic:1.4.11'
+
+    // Optional: For metrics (uncomment if needed)
+    // implementation 'io.micrometer:micrometer-core:1.12.0'
+
+    // Jupiter API for writing tests
+    testImplementation "org.junit.jupiter:junit-jupiter-api:$junitVersion"
+    // Jupiter Engine for running tests
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junitVersion"
+    // Platform Launcher (usually automatically managed by Gradle, but good to include if needed)
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.1"
+    // Note: The platform version (1.X.X) should typically match the major Jupiter version (5.X.X)
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['--enable-preview']
+}
+
+tasks.withType(Test) {
+    useJUnitPlatform()
+    jvmArgs += ['--enable-preview']
+}
+
+tasks.withType(JavaExec) {
+    jvmArgs += ['--enable-preview']
+}
+
+// Set main class for the example
+application {
+    mainClass = 'com.akilisha.oss.roya.workflow.examples.CustomerSupportWorkflow'
+}
+
+// Custom task to run the example
+task runExample(type: JavaExec) {
+    group = 'application'
+    description = 'Run the CustomerSupportWorkflow example'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.akilisha.oss.roya.workflow.examples.CustomerSupportWorkflow'
+    jvmArgs = ['--enable-preview']
+}
+
+// Task to display project info
+task info {
+    group = 'help'
+    description = 'Display project information'
+    doLast {
+        println """
+        ========================================
+        Workflow Orchestrator
+        ========================================
+        Group:      ${project.group}
+        Version:    ${project.version}
+        Java:       ${sourceCompatibility}
+        
+        Build:      ./gradlew build
+        Test:       ./gradlew test
+        Run:        ./gradlew runExample
+        ========================================
+        """.stripIndent()
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            // Optional: Customize group, artifactId, version if not already defined
+            // groupId = 'com.akilisha.oss'
+            // artifactId = 'roya-workflow'
+            // version = '1.0.0-SNAPSHOT'
+        }
+    }
+}
